@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaming Universe</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;background:#000;color:#fff;font-family:Orbitron,system-ui,sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden}
+h1{font-size:clamp(2rem,10vw,6rem);font-weight:900;margin:0;text-shadow:0 0 8px #0ff,0 0 24px #0ff,0 0 48px #f0f;animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 12px #f0f,0 0 32px #f0f,0 0 64px #0ff}}
+svg{width:min(94vw,640px);margin:1.5rem 0;filter:drop-shadow(0 0 8px #0ff);animation:drive 1.2s ease-out}
+@keyframes drive{from{transform:translateX(-100vw)}}
+a{color:#000;background:#0ff;box-shadow:0 0 24px #0ff;padding:1rem 2rem;border-radius:8px;font-weight:900;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<h1>GAMING UNIVERSE</h1>
+<svg viewBox="0 0 400 130" role="img" aria-label="Neon sports car">
+<path d="M12 92 L20 68 L92 56 L160 30 L238 28 L300 58 L378 76 L390 96 L344 100 A32 32 0 0 0 280 100 L132 100 A32 32 0 0 0 68 100 Z" fill="#111" stroke="#0ff" stroke-width="3"/>
+<path d="M132 55 L168 36 L232 35 L272 57 Z" fill="#06343a" stroke="#f0f" stroke-width="2"/>
+<path d="M14 62 L58 52" stroke="#f0f" stroke-width="6"/>
+<path d="M140 82 L250 74 L262 88 L150 92 Z" fill="none" stroke="#f0f" stroke-width="3"/>
+<path d="M356 80 L382 86" stroke="#fff" stroke-width="5"/>
+<g fill="#000" stroke="#0ff" stroke-width="5"><circle cx="100" cy="100" r="25"/><circle cx="312" cy="100" r="25"/></g>
+<g stroke="#f0f" stroke-width="3"><path d="M100 80V120M80 100H120M312 80V120M292 100H332"/></g>
+</svg>
+<a href="racing.html">PLAY RACING</a>
+</body>
+</html>
