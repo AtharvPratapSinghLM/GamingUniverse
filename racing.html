@@ -26,7 +26,7 @@ button{font:inherit;padding:11px 13px;margin:3px;border:0;border-radius:10px;bac
 <div id="hud"></div>
 <div id="msg"><a href="index.html" style="color:#0ff">Home</a><br>Finish missions to earn points.<br>Hold Gas to drive.<br>Hold Clutch to change gear.</div>
 <div id="garage"></div>
-<div id="pad"><div id="drive"><div id="wheel"></div><button id="c">Clutch</button><button id="b">Brake</button><button id="a">Gas</button></div><button id="gd">Gear -</button><button id="n">Nitro</button><button id="gu">Gear +</button><br><button id="s">Start</button><button id="p">Pause</button><button id="g">Garage</button><button id="m">Sound on</button></div>
+<div id="pad"><div id="drive"><div id="wheel"></div><button id="c">Clutch</button><button id="b">Brake</button><button id="a">Gas</button></div><button id="gd">Gear -</button><button id="n">Nitro</button><button id="gu">Gear +</button><br><button id="s">Start</button><button id="p">Pause</button><button id="g">Garage</button><button id="m">Sound on</button><br><button id="v">Camera</button><button id="w">Rain</button><button id="h">Horn</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -130,8 +130,20 @@ for (let z = -90, i = 0; z < 6; z += 6, i++) {
   for (const side of [-1, 1]) {
     const x = side * rand(6.5, 9), tz = rand(-2, 2);
     put(g, "trunk", 0x6b4526, x, .6, tz);
-    if (Math.random() < .5) for (let k = 0; k < 3; k++) put(g, "pine", 0x1f5c34, x, 1.8 + k*.8, tz, 1 - k*.22);
-    else for (const [dx, dy, r] of [[0, 2.2, 1.2], [-.7, 1.8, .8], [.7, 1.9, .85]]) put(g, "leaf", 0x3f8c32, x + dx, dy, tz, r);
+    const kind = (i + (side > 0 ? 1 : 0)) % 4;
+    if (kind === 0) for (let k = 0; k < 5; k++) put(g, "pine", [0x174d2c, 0x1f5c34, 0x2a7040][k % 3], x, 1.5 + k*.6, tz, 1.15 - k*.18);
+    else if (kind === 3) {
+      put(g, "trunk", 0x8a6238, x, 1.9, tz, .8);
+      for (let k = 0; k < 7; k++) {
+        const angle = k/7 * Math.PI*2;
+        const leaf = put(g, "leaf", 0x2fa84a, x + Math.cos(angle), 2.7, tz + Math.sin(angle), 1);
+        leaf.scale.set(1.2, .12, .35);
+        leaf.rotation.set(0, -angle, -.3);
+      }
+    } else {
+      const tones = kind === 1 ? [0x2f7d32, 0x43a047, 0x66bb4a] : [0xd9578a, 0xf07ca8, 0xffa8c5];
+      for (let k = 0; k < 9; k++) put(g, "leaf", tones[k % 3], x + rand(-.8, .8), rand(1.7, 3), tz + rand(-.7, .7), rand(.5, .9));
+    }
     put(g, "rock", 0x8b8b86, side * rand(5, 6), .15, rand(-3, 3), rand(.4, 1));
     for (let k = 0; k < 6; k++) put(g, "flower", [0xff5c8a, 0xffe14d, 0xffffff][k % 3], side * rand(4.8, 6.5), .25, rand(-3, 3));
     box(.15, .7, .15, 0x9a7048, side * 5, .35, 0, g);
@@ -209,6 +221,20 @@ function makeCar(color) {
   for (const x of [-.5, .5]) {
     box(.35, .15, .05, 0xffffcc, x, .65, -1.51, g);
     box(.35, .15, .05, 0xff2222, x, .65, 1.51, g);
+  }
+  const chrome = new THREE.MeshStandardMaterial({color: 0xdddddd, metalness: .9, roughness: .2});
+  for (const x of [-.22, .22]) box(.14, .02, .85, 0xffffff, x, .84, -.95, g).rotation.x = -.24;
+  box(1.95, .06, .35, 0x0b0b0b, 0, .36, -1.72, g);
+  for (const x of [-.9, .9]) {
+    box(.14, .14, 2, 0x0b0b0b, x, .4, 0, g);
+    box(.08, .22, .6, 0x0b0b0b, x, .68, .55, g);
+    box(.3, .12, .18, 0x111111, x*1.05, 1.02, -.4, g);
+  }
+  for (const x of [-.55, -.3, .3, .55]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .25, 12), chrome);
+    pipe.rotation.x = Math.PI/2;
+    pipe.position.set(x, .45, 1.72);
+    g.add(pipe);
   }
   scene.add(g);
   return g;
@@ -368,6 +394,17 @@ function setSky(n) {
   hemi.intensity = fill;
   white.color.set(n === 2 ? 0x445077 : n === 1 ? 0xffd0c0 : 0xffffff);
 }
+let view = 0, rainy = false;
+const drops = new Float32Array(1200);
+for (let i = 0; i < drops.length; i += 3) drops.set([rand(-15, 15), rand(0, 15), rand(-35, 8)], i);
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute("position", new THREE.BufferAttribute(drops, 3));
+const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({color: 0xbbddff, size: .12}));
+rain.visible = false;
+scene.add(rain);
+$("v").onclick = () => { view = (view + 1) % 3; };
+$("w").onclick = () => { rainy = !rainy; rain.visible = rainy; $("w").textContent = rainy ? "Rain off" : "Rain"; };
+$("h").onclick = () => { startSound(); beep(330, .5); beep(415, .5); };
 const clock = new THREE.Clock();
 function frame() {
   requestAnimationFrame(frame);
@@ -398,6 +435,10 @@ function frame() {
         else if (safe <= 0) hit();
         else return true;
       }
+      if (!touch && t.type === "car" && !t.passed && t.m.position.z > 0) {
+        t.passed = true;
+        if (Math.abs(t.m.position.x - me.position.x) < 2.6 && velocity > 15) { score += 100; say("Near miss! +100"); beep(900, .1); }
+      }
       if (touch || t.m.position.z > 10) { scene.remove(t.m); return false; }
       return true;
     });
@@ -412,6 +453,16 @@ function frame() {
   cam.fov += ((playing ? 62 + velocity*.35 : 65) - cam.fov) * Math.min(1, dt*3);
   cam.updateProjectionMatrix();
   cam.position.x = me.position.x*.35 + (playing && safe > 1.1 ? Math.random()*.5 - .25 : 0);
+  const spots = [[5, 9, -2, -5], [2.2, .5, 1, -12], [14, 8, 0, -6]];
+  const [up, back, lookY, lookZ] = spots[view];
+  cam.position.y = up;
+  cam.position.z = back;
+  if (view === 1) cam.position.x = me.position.x;
+  cam.lookAt(cam.position.x * (view === 1 ? 1 : 0), lookY, lookZ);
+  if (rainy && state !== "pause") {
+    for (let i = 1; i < drops.length; i += 3) drops[i] = drops[i] < 0 ? 15 : drops[i] - 25*dt;
+    rainGeo.attributes.position.needsUpdate = true;
+  }
   if (audio) {
     engine.frequency.value = 40 + velocity*3 + (boosting ? 40 : 0);
     volume.gain.value = playing && !muted ? .04 : 0;
